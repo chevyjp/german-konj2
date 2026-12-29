@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Konjunktiv">
+<style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Konjunktiv II drill</title>
+<style>
+/* layout: phone column; topic chips, prompt, answer line, tile bank, big action */
+:root{--bg:#f2f6f5;--card:#fff;--fg:#14252a;--mut:#56696e;--line:#cfdcda;--acc:#0b6e78;--onacc:#fff;--soft:#dcefee;--ok:#1c7446;--no:#ad3a22;--f:"Inter",-apple-system,system-ui,sans-serif;--h:"Space Grotesk",-apple-system,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f191c;--card:#182529;--fg:#e8f2f1;--mut:#9db2b5;--line:#2d4146;--acc:#58c7cf;--onacc:#06282c;--soft:#1b3a3f;--ok:#70d29d;--no:#ff9b80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f191c;--card:#182529;--fg:#e8f2f1;--mut:#9db2b5;--line:#2d4146;--acc:#58c7cf;--onacc:#06282c;--soft:#1b3a3f;--ok:#70d29d;--no:#ff9b80;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--f);-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:auto;padding-block:14px 30px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:700 1.45rem var(--h);margin:0 0 8px}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 13px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+summary{padding:11px 0;font-weight:600;cursor:pointer}
+.mut{color:var(--mut);font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}
+#en{font:500 1.25rem/1.35 var(--h);margin:4px 0 14px}
+#ans{display:flex;flex-wrap:wrap;gap:6px;align-items:center;align-content:flex-start;min-height:106px;border-top:1px dashed var(--line);padding-top:12px}
+#ans button{background:var(--soft);border-color:var(--acc)}
+#ans span{font-size:1.25rem}
+#ans button.blank{min-width:5em;background:var(--bg)}
+#ans button.cur{outline:2px solid var(--acc)}
+#ans button.ok{color:var(--ok);border-color:var(--ok)}#ans button.no{color:var(--no);border-color:var(--no)}
+#bank{justify-content:center}#bank button{font-size:1.1rem;box-shadow:0 2px 0 var(--line)}
+#bank button:disabled{opacity:.25;box-shadow:none}
+#go{width:100%;background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600;min-height:52px}
+#go:disabled{opacity:.45}
+#fb b.ok{color:var(--ok)}#fb b.no{color:var(--no)}#fb:not(:empty){margin:10px 0}#fb p{margin:6px 0}
+dt{font-weight:600;margin-top:10px}dd{margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Konjunktiv II drill</h1>
+<div class="row" id="modes"></div>
+<details><summary>Choose patterns</summary><div class="row" id="topics"></div></details>
+<div class="mut" id="score"></div>
+<div class="card"><div class="mut" id="tag"></div><p id="en"></p><div id="ans" lang="de"></div><div id="fb" aria-live="polite"></div></div>
+<div class="row" id="bank" lang="de"></div>
+<button id="go">Check</button>
+<div class="row"><button id="hint">Hint</button><button id="skip">Skip</button><button id="clear">Clear</button></div>
+<details><summary>Pattern cheat sheet</summary><dl id="sheet"></dl>
+<div class="mut">Forms: ich hätte / wäre / würde · du hättest / wärst / würdest · er, sie, es hätte / wäre / würde · wir, sie, Sie hätten / wären / würden · ihr hättet / wärt / würdet</div>
+<p class="mut">Source for the grammar: germanveryeasy.com/konjunktiv-ii</p></details>
+</main>
+<script>
+const RAW=`#1
+I would like a coffee.|Ich hätte gern einen Kaffee.
+We would like a table for two.|Wir hätten gern einen Tisch für zwei.
+She would like a dog.|Sie hätte gern einen Hund.
+He would like more time.|Er hätte gern mehr Zeit.
+Would you like a piece of cake? (du)|Hättest du gern ein Stück Kuchen?
+I would like the bill, please.|Ich hätte gern die Rechnung, bitte.
+The children would like a garden.|Die Kinder hätten gern einen Garten.
+I would like a new job.|Ich hätte gern eine neue Stelle.
+My father would like a bigger car.|Mein Vater hätte gern ein größeres Auto.
+We would like to have your address. (formal)|Wir hätten gern Ihre Adresse.
+If I lived in the country, I would like a horse.|Wenn ich auf dem Land wohnte, hätte ich gern ein Pferd.
+If it were not so late, I would like a tea.|Wenn es nicht so spät wäre, hätte ich gern einen Tee.
+Since it is so hot, I would like an ice cream.|Da es so heiß ist, hätte ich gern ein Eis.
+When I am stressed, I would like more peace.|Wenn ich gestresst bin, hätte ich gern mehr Ruhe.
+I would like to have a balcony, but it is too expensive.|Ich hätte gern einen Balkon, aber er ist zu teuer.
+Would you like a receipt? (formal)|Hätten Sie gern eine Quittung?
+He would like an answer by Friday.|Er hätte gern bis Freitag eine Antwort.
+I would like two bread rolls.|Ich hätte gern zwei Brötchen.
+Would you all like a break?|Hättet ihr gern eine Pause?
+If we had children, we would like a bigger flat.|Wenn wir Kinder hätten, hätten wir gern eine größere Wohnung.
+I would like a room with a view.|Ich hätte gern ein Zimmer mit Aussicht.
+My parents would like grandchildren.|Meine Eltern hätten gern Enkel.
+If I were not allergic, I would like a cat.|Wenn ich nicht allergisch wäre, hätte ich gern eine Katze.
+Because the journey is long, she would like a window seat.|Weil die Fahrt lang ist, hätte sie gern einen Fensterplatz.
+When he cooks, he would like a bigger kitchen.|Wenn er kocht, hätte er gern eine größere Küche.
+#2
+I would like to travel to Japan.|Ich würde gern nach Japan reisen.
+I would like to learn Italian.|Ich würde gern Italienisch lernen.
+We would like to stay longer.|Wir würden gern länger bleiben.
+She would like to study medicine.|Sie würde gern Medizin studieren.
+Would you like to come along? (du)|Würdest du gern mitkommen?
+He would like to live in Berlin.|Er würde gern in Berlin wohnen.
+I would like to sleep in tomorrow.|Ich würde morgen gern ausschlafen.
+I would like to pay by card.|Ich würde gern mit Karte bezahlen.
+They would like to open a café.|Sie würden gern ein Café eröffnen.
+I would like to speak with the manager.|Ich würde gern mit dem Chef sprechen.
+If I had more time, I would like to read more.|Wenn ich mehr Zeit hätte, würde ich gern mehr lesen.
+If the weather were better, we would like to go swimming.|Wenn das Wetter besser wäre, würden wir gern schwimmen gehen.
+If I were not so tired, I would like to dance.|Wenn ich nicht so müde wäre, würde ich gern tanzen.
+If he earned more, he would like to work less.|Wenn er mehr verdienen würde, würde er gern weniger arbeiten.
+I would like to help you, but I have no time.|Ich würde dir gern helfen, aber ich habe keine Zeit.
+Would you like to see the menu? (formal)|Würden Sie gern die Speisekarte sehen?
+My sister would like to learn to play the piano.|Meine Schwester würde gern Klavier spielen lernen.
+I would like to invite you for dinner. (du)|Ich würde dich gern zum Essen einladen.
+We would like to see the sea again.|Wir würden gern wieder das Meer sehen.
+If I could cook, I would like to surprise you. (du)|Wenn ich kochen könnte, würde ich dich gern überraschen.
+I would like to know that.|Ich würde das gern wissen.
+Would you all like to play cards?|Würdet ihr gern Karten spielen?
+When I see these photos, I would like to leave immediately.|Wenn ich diese Fotos sehe, würde ich gern sofort losfahren.
+She would like to move, but the rents are high.|Sie würde gern umziehen, aber die Mieten sind hoch.
+If I lived near the park, I would like to jog every day.|Wenn ich beim Park wohnen würde, würde ich gern jeden Tag joggen.
+#3
+I would like to be rich.|Ich wäre gern reich.
+I would like to be a doctor.|Ich wäre gern Arzt.
+She would like to be famous.|Sie wäre gern berühmt.
+He would like to be taller.|Er wäre gern größer.
+We would like to be on holiday now.|Wir wären jetzt gern im Urlaub.
+I would like to be a bird.|Ich wäre gern ein Vogel.
+Would you like to be the boss? (du)|Wärst du gern der Chef?
+The children would like to be grown up already.|Die Kinder wären gern schon erwachsen.
+I would like to be more patient.|Ich wäre gern geduldiger.
+My brother would like to be a pilot.|Mein Bruder wäre gern Pilot.
+If it rains, I would like to be at home.|Wenn es regnet, wäre ich gern zu Hause.
+If I had to give a speech, I would like to be better prepared.|Wenn ich eine Rede halten müsste, wäre ich gern besser vorbereitet.
+When my boss shouts, I would like to be invisible.|Wenn mein Chef schreit, wäre ich gern unsichtbar.
+I would like to be there, but I have to work.|Ich wäre gern dabei, aber ich muss arbeiten.
+Would you all like to be independent?|Wärt ihr gern unabhängig?
+She would like to be a teacher because she likes children.|Sie wäre gern Lehrerin, weil sie Kinder mag.
+We would like to be your neighbours. (formal)|Wir wären gern Ihre Nachbarn.
+If I could choose, I would like to be an artist.|Wenn ich wählen könnte, wäre ich gern Künstler.
+He would like to be as sporty as his sister.|Er wäre gern so sportlich wie seine Schwester.
+When I hear her sing, I would like to be musical too.|Wenn ich sie singen höre, wäre ich auch gern musikalisch.
+#4
+I should have called you. (du)|Ich hätte dich anrufen sollen.
+You should have asked me. (du)|Du hättest mich fragen sollen.
+We should have left earlier.|Wir hätten früher losfahren sollen.
+He should have studied more.|Er hätte mehr lernen sollen.
+She should have said that.|Sie hätte das sagen sollen.
+I should have stayed at home.|Ich hätte zu Hause bleiben sollen.
+They should have booked a room.|Sie hätten ein Zimmer buchen sollen.
+You all should have waited.|Ihr hättet warten sollen.
+I should not have eaten so much.|Ich hätte nicht so viel essen sollen.
+You should not have bought that. (du)|Du hättest das nicht kaufen sollen.
+If you were tired, you should have gone to bed. (du)|Wenn du müde warst, hättest du ins Bett gehen sollen.
+Since it was so cold, I should have taken a jacket.|Da es so kalt war, hätte ich eine Jacke mitnehmen sollen.
+If he knew that, he should have told us.|Wenn er das wusste, hätte er es uns sagen sollen.
+The train was full, so we should have reserved.|Der Zug war voll, also hätten wir reservieren sollen.
+I know that I should have apologised.|Ich weiß, dass ich mich hätte entschuldigen sollen.
+You should have seen that! (du)|Das hättest du sehen sollen!
+We should have thought of that.|Daran hätten wir denken sollen.
+She should have gone to the doctor.|Sie hätte zum Arzt gehen sollen.
+I should have saved more money.|Ich hätte mehr Geld sparen sollen.
+You should have informed us. (formal)|Sie hätten uns informieren sollen.
+The landlord should have repaired the heating.|Der Vermieter hätte die Heizung reparieren sollen.
+I should have listened to my mother.|Ich hätte auf meine Mutter hören sollen.
+He should have driven more slowly.|Er hätte langsamer fahren sollen.
+We should not have trusted him.|Wir hätten ihm nicht vertrauen sollen.
+If you had a problem, you should have written to me. (du)|Wenn du ein Problem hattest, hättest du mir schreiben sollen.
+#5
+I could have helped you. (du)|Ich hätte dir helfen können.
+You could have said something. (du)|Du hättest etwas sagen können.
+We could have taken a taxi.|Wir hätten ein Taxi nehmen können.
+He could have won.|Er hätte gewinnen können.
+That could have been dangerous.|Das hätte gefährlich sein können.
+I would have had to get up at five.|Ich hätte um fünf aufstehen müssen.
+She would have had to pay everything.|Sie hätte alles bezahlen müssen.
+We would not have had to wait.|Wir hätten nicht warten müssen.
+You would not have had to come. (du)|Du hättest nicht kommen müssen.
+He would not have been allowed to do that.|Er hätte das nicht tun dürfen.
+You should not have been allowed to see that. (du)|Du hättest das nicht sehen dürfen.
+I would have liked to say goodbye.|Ich hätte mich gern verabschiedet.
+If you had asked me, I could have explained it. (du)|Wenn du mich gefragt hättest, hätte ich es erklären können.
+If the shop had been open, we could have bought bread.|Wenn der Laden offen gewesen wäre, hätten wir Brot kaufen können.
+If I had missed the bus, I would have had to walk.|Wenn ich den Bus verpasst hätte, hätte ich laufen müssen.
+Without your help I could not have done it. (du)|Ohne deine Hilfe hätte ich es nicht schaffen können.
+They could have come by train.|Sie hätten mit dem Zug kommen können.
+You all could have been more careful.|Ihr hättet vorsichtiger sein können.
+I could come tomorrow.|Ich könnte morgen kommen.
+Could you help me? (du)|Könntest du mir helfen?
+You should sleep more. (du)|Du solltest mehr schlafen.
+I would have to think about it.|Ich müsste darüber nachdenken.
+May I ask you something? (very polite, formal)|Dürfte ich Sie etwas fragen?
+He must have forgotten it. (a guess)|Er muss es vergessen haben.
+She must have left already. (a guess)|Sie muss schon gegangen sein.
+#6
+If I had money, I would buy a house.|Wenn ich Geld hätte, würde ich ein Haus kaufen.
+If I were you, I would accept the offer. (du)|Wenn ich du wäre, würde ich das Angebot annehmen.
+If it were warmer, we could eat outside.|Wenn es wärmer wäre, könnten wir draußen essen.
+If he had time, he would visit us.|Wenn er Zeit hätte, würde er uns besuchen.
+If I knew the answer, I would tell you. (du)|Wenn ich die Antwort wüsste, würde ich sie dir sagen.
+If there were a lift, it would be easier.|Wenn es einen Aufzug gäbe, wäre es einfacher.
+I would be happy if you came. (du)|Ich wäre froh, wenn du kommen würdest.
+If I had known that, I would have come.|Wenn ich das gewusst hätte, wäre ich gekommen.
+If we had left earlier, we would have caught the train.|Wenn wir früher losgefahren wären, hätten wir den Zug erreicht.
+If you had studied, you would have passed the exam. (du)|Wenn du gelernt hättest, hättest du die Prüfung bestanden.
+If it had not rained, we would have gone hiking.|Wenn es nicht geregnet hätte, wären wir wandern gegangen.
+If she had been there, she would have seen it.|Wenn sie da gewesen wäre, hätte sie es gesehen.
+I would have called you if my phone had not been broken. (du)|Ich hätte dich angerufen, wenn mein Handy nicht kaputt gewesen wäre.
+If he had not overslept, he would not have been late.|Wenn er nicht verschlafen hätte, wäre er nicht zu spät gekommen.
+If I were healthy, I would do sport.|Wenn ich gesund wäre, würde ich Sport machen.
+If I had had an umbrella, I would not have got wet.|Wenn ich einen Schirm gehabt hätte, wäre ich nicht nass geworden.
+If you asked him, he would help you. (du)|Wenn du ihn fragen würdest, würde er dir helfen.
+If we had a car, we would drive to the sea.|Wenn wir ein Auto hätten, würden wir ans Meer fahren.
+If I had seen you, I would have waved. (du)|Wenn ich dich gesehen hätte, hätte ich gewinkt.
+If the food had been better, I would have stayed.|Wenn das Essen besser gewesen wäre, wäre ich geblieben.
+I almost fell.|Ich wäre fast hingefallen.
+I almost forgot your birthday. (du)|Ich hätte fast deinen Geburtstag vergessen.
+In your place I would have said no. (du)|An deiner Stelle hätte ich nein gesagt.
+If I could fly, I would never be late.|Wenn ich fliegen könnte, wäre ich nie zu spät.
+If you all were quieter, I could work.|Wenn ihr leiser wärt, könnte ich arbeiten.
+If I had to choose, I would take the red one.|Wenn ich wählen müsste, würde ich das rote nehmen.
+If she spoke German, she would get the job.|Wenn sie Deutsch sprechen würde, würde sie die Stelle bekommen.
+If they had invited us, we would have brought a present.|Wenn sie uns eingeladen hätten, hätten wir ein Geschenk mitgebracht.
+If the flight had not been cancelled, I would be in Rome now.|Wenn der Flug nicht ausgefallen wäre, wäre ich jetzt in Rom.
+If I had slept better, I would not be so tired now.|Wenn ich besser geschlafen hätte, wäre ich jetzt nicht so müde.`;
+const TOPICS={1:['Would like + noun','hätte gern + noun','Ich hätte gern einen Kaffee.'],2:['Would like to + verb','würde gern + … + infinitive at the end','Ich würde gern reisen.'],3:['Would like to be','wäre gern + noun / adjective','Ich wäre gern reich.'],4:['Should have','hätte + … + infinitive + sollen','Ich hätte fragen sollen.'],5:['Could have & modals','hätte + infinitive + können / müssen / dürfen. A guess like “must have” is muss + participle + haben/sein, which is not Konjunktiv II.','Er hätte gewinnen können.'],6:['If … would (have)','Now: wenn … hätte/wäre, … würde + infinitive. Past: wenn … participle + hätte/wäre, … hätte/wäre + participle.','Wenn ich das gewusst hätte, wäre ich gekommen.']};
+const DATA=[];let sec;RAW.trim().split('\n').forEach(l=>{if(l[0]==='#'){sec=+l.slice(1);return}const[en,de]=l.split('|');DATA.push({en,de,sec,id:de})});
+const ALT={};[['hätte','hatte','wäre','würde'],['hättest','hattest','wärst','würdest'],['hätten','hatten','wären','würden'],['hättet','hattet','wärt','würdet'],['wäre','war','hätte','würde'],['wärst','warst','hättest','würdest'],['wären','waren','hätten','würden'],['wärt','wart','hättet','würdet'],['würde','wurde','wäre','hätte'],['würdest','wurdest','wärst','hättest'],['würden','wurden','wären','hätten'],['würdet','wurdet','wärt','hättet'],['könnte','konnte','kann','würde'],['könntest','konntest','kannst','würdest'],['könnten','konnten','können','würden'],['müsste','musste','muss','würde'],['solltest','sollst','würdest','hättest'],['dürfte','durfte','darf','würde'],['können','könnten','gekonnt','konnte'],['sollen','sollten','gesollt','sollte'],['müssen','müssten','gemusst','musste'],['dürfen','dürften','gedurft','durfte'],['muss','müsste','musste','hat']].forEach(([k,...v])=>ALT[k]=v);
+const LOWER='hättest hätten hättet würdest würden würdet wärst wärt könntest dürfte ich du er sie es wir ihr wenn da ohne das daran an die der mein meine'.split(' ');
+const words=(s,formal)=>{const w=s.replace(/[.,!?]/g,'').split(' ');if(LOWER.includes(w[0].toLowerCase())&&!['Die','Der','Mein','Meine'].includes(w[0])||['Die','Der','Mein','Meine'].includes(w[0])){if(!(formal&&w[0]==='Sie'))w[0]=w[0].toLowerCase()}return w};
+const PRON='ich du er sie es wir ihr'.split(' ');
+function accepted(de){const out=[words(de)];const p=de.replace(/[.!?]$/,'').split(', ');if(p.length===2){const[a,b]=p;
+ if(a.startsWith('Wenn ')){const m=words(b);if(PRON.includes((m[1]||'').toLowerCase()))out.push([m[1],m[0],...m.slice(2),'wenn',...words(a).slice(1)])}
+ else if(b.startsWith('wenn ')){const m=words(a);if(PRON.includes(m[0]))out.push([...words(b),m[1],m[0],...m.slice(2)])}}
+ return out.map(x=>x.join(' ').toLowerCase())}
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let F=load('k2-f',{m:'build',t:[1,2,3,4,5,6]}),S=load('k2-s',{});
+const $=i=>document.getElementById(i);
+const el=(t,x,p)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(p)p.append(e);return e};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let item,queue=[],later=[],n=0,tiles=[],picked=[],blanks=[],cur=0,done=false,right=0,total=0,hinted=0;
+const pool=()=>DATA.filter(d=>F.t.includes(d.sec));
+function controls(){const m=$('modes');m.textContent='';[['build','Build the sentence'],['fill','Pick the verb']].forEach(([v,l])=>{const b=el('button',l,m);b.setAttribute('aria-pressed',F.m===v);b.onclick=()=>{F.m=v;save('k2-f',F);controls();render()}});
+ const t=$('topics');t.textContent='';for(const k in TOPICS){const b=el('button',TOPICS[k][0],t),on=F.t.includes(+k);b.setAttribute('aria-pressed',on);b.onclick=()=>{if(on&&F.t.length===1)return;F.t=on?F.t.filter(x=>x!==+k):[...F.t,+k];save('k2-f',F);queue=[];later=[];controls();next()}}}
+function next(){n++;const i=later.findIndex(l=>l.at<=n&&l.d!==item);
+ if(i>-1)item=later.splice(i,1)[0].d;else{if(!queue.length)queue=shuffle(pool()).sort((a,b)=>(S[a.id]??1)-(S[b.id]??1));item=queue.shift()}render()}
+function render(){done=false;hinted=0;picked=[];cur=0;const w=words(item.de,item.en.includes('(formal)'));
+ blanks=w.map((x,i)=>ALT[x]?{i,ans:x,val:null,opts:shuffle([x,...ALT[x]])}:null).filter(Boolean);
+ const extra=shuffle([...new Set(blanks.flatMap(b=>ALT[b.ans].slice(0,2)))].filter(x=>!w.includes(x))).slice(0,2);
+ tiles=shuffle([...w,...extra]);$('tag').textContent=TOPICS[item.sec][0];$('en').textContent=item.en;$('fb').textContent='';draw()}
+const fill=()=>F.m==='fill'&&blanks.length;
+function draw(){const a=$('ans'),k=$('bank');a.textContent='';k.textContent='';
+ if(fill()){const toks=item.de.split(' '),w=words(item.de);let bi=0;toks.forEach((t,i)=>{const b=blanks[bi];
+   if(b&&b.i===i){const me=bi++,x=el('button',b.val||' ',a);x.className='blank'+(done?(b.val===b.ans?' ok':' no'):me===cur?' cur':'');x.setAttribute('aria-label','blank '+(me+1)+' '+(b.val||''));x.onclick=()=>{if(!done){cur=me;draw()}};const tail=t.match(/[.,!?]+$/);if(tail)el('span',tail[0],a)}else el('span',t,a)});
+  if(!done)blanks[cur].opts.forEach(o=>{const x=el('button',o,k);x.onclick=()=>{blanks[cur].val=o;const e=blanks.findIndex(b=>!b.val);if(e>-1)cur=e;draw()}})}
+ else{picked.forEach((t,p)=>{const x=el('button',tiles[t],a);x.onclick=()=>{if(!done){picked.splice(p,1);draw()}}});if(!picked.length)el('span','Tap the words in order',a).className='mut';
+  tiles.forEach((t,i)=>{const x=el('button',t,k);x.disabled=done||picked.includes(i);x.onclick=()=>{picked.push(i);draw()}})}
+ $('go').textContent=done?'Next':'Check';$('go').disabled=!done&&(fill()?blanks.some(b=>!b.val):!picked.length);$('clear').hidden=done;$('hint').hidden=done;
+ $('score').textContent=`${right} of ${total} right · ${pool().length} sentences selected`}
+function record(ok){S[item.id]=ok&&!hinted?2:0;save('k2-s',S)}
+function check(){if(done)return next();done=true;
+ const ok=fill()?blanks.every(b=>b.val===b.ans):accepted(item.de).includes(picked.map(i=>tiles[i]).join(' ').toLowerCase());
+ total++;if(ok)right++;else later.push({d:item,at:n+4});record(ok);draw();
+ const f=$('fb'),h=el('b',ok?'Richtig!':'Nicht ganz.',f);h.className=ok?'ok':'no';el('p',item.de,f).lang='de';el('p',TOPICS[item.sec][1],f).className='mut';
+ if(!ok&&!fill()){const b=el('button','My order is also correct',f);b.onclick=()=>{b.remove();right++;later=later.filter(l=>l.d!==item);record(true);h.textContent='Counted as right.';h.className='ok';draw()}}}
+$('go').onclick=check;$('skip').onclick=next;
+$('clear').onclick=()=>{picked=[];blanks.forEach(b=>b.val=null);cur=0;draw()};
+$('hint').onclick=()=>{hinted++;const f=$('fb');f.textContent='';el('p',TOPICS[item.sec][1],f).className='mut';if(hinted>1)el('p','Starts with: '+item.de.split(' ').slice(0,2).join(' ')+' …',f)};
+for(const k in TOPICS){const[t,p,x]=TOPICS[k];el('dt',t,$('sheet'));el('dd',p,$('sheet'));el('dd',x,$('sheet')).className='mut'}
+controls();next();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
